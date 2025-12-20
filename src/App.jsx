@@ -1,94 +1,97 @@
-import React from 'react'
+import React from "react";
 import "./App.css";
-import { useDebounce } from 'react-use';
-import Search from './components/Search';
-import { useState,useEffect } from 'react';
-import Spinner from './components/spinner';
-import MovieCard from './components/MovieCard';
-import MovieModal from './components/MovieModal.jsx';
+import { useDebounce } from "react-use";
+import Search from "./components/Search";
+import { useState, useEffect } from "react";
+import Spinner from "./components/Spinner";
+import MovieCard from "./components/MovieCard";
+import MovieModal from "./components/MovieModal.jsx";
 import { getTrendingMovies, updateSearchCount } from "./appwrite.js";
 const API_BASE_URL = "https://api.themoviedb.org/3";
-const API_KEY= import.meta.env.VITE_TMDB_API_KEY;
+const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
 const API_OPTION = {
-  method: 'GET',
+  method: "GET",
   headers: {
-    accept: 'application/json',
-    Authorization: `Bearer ${API_KEY}`
-  }
-}
+    accept: "application/json",
+    Authorization: `Bearer ${API_KEY}`,
+  },
+};
 
 const App = () => {
   // const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
- const [searchTerm,setSearchTerm] = useState("");
-const [errorMessage, setErrorMessage]= useState("");
-const [movieList, setMovieList]= useState([]);
-const [isLoading,setIsLoading]= useState(false);
-const [trendingMovies, setTrendingMovies] = useState([]);
-const [selectedMovie, setSelectedMovie] = useState(null);
-const [currentPage, setCurrentPage] = useState(1);
-const [totalPages, setTotalPages] = useState(1);
-const [currentHero, setCurrentHero] = useState(0);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+  const [movieList, setMovieList] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [trendingMovies, setTrendingMovies] = useState([]);
+  const [selectedMovie, setSelectedMovie] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [currentHero, setCurrentHero] = useState(0);
 
-const heroImages = ["./heroo.png", "./hero.png", "./hero4.png", "./hero1.png"];
+  const heroImages = [
+    "./heroo.png",
+    "./hero.png",
+    "./hero4.png",
+    "./hero1.png",
+  ];
 
-useDebounce(() => setDebouncedSearchTerm(searchTerm), 500, [searchTerm]);
-const fetchmovies = async (query = '', page = 1) => {
-  setIsLoading(true);
-  setErrorMessage('');
-  try {
-    const endpoint = query
-      ? `${API_BASE_URL}/search/movie?query=${encodeURIComponent(
-          query
-        )}&page=${page}`
-      : `${API_BASE_URL}/discover/movie?sort_by=popularity.desc&&page=${page}`;
+  useDebounce(() => setDebouncedSearchTerm(searchTerm), 500, [searchTerm]);
+  const fetchmovies = async (query = "", page = 1) => {
+    setIsLoading(true);
+    setErrorMessage("");
+    try {
+      const endpoint = query
+        ? `${API_BASE_URL}/search/movie?query=${encodeURIComponent(
+            query
+          )}&page=${page}`
+        : `${API_BASE_URL}/discover/movie?sort_by=popularity.desc&&page=${page}`;
 
-    const response = await fetch(endpoint, API_OPTION);
-    if (!response.ok) {
-      throw new Error("Failed to fetch movies");
+      const response = await fetch(endpoint, API_OPTION);
+      if (!response.ok) {
+        throw new Error("Failed to fetch movies");
+      }
+      const data = await response.json();
+      if (data.Response === "False") {
+        setErrorMessage(data.error | "Failed to fetch movies");
+        setMovieList([]);
+        return;
+      }
+      setMovieList(data.results || []);
+      setTotalPages(data.total_pages);
+    } catch (error) {
+      console.error(`Error fetching movies: ${error}`);
+      setErrorMessage("Error in fetching movies. Please try again later.");
+    } finally {
+      setIsLoading(false);
     }
-    const data = await response.json();
-if(data.Response === 'False'){
-  setErrorMessage(data.error| 'Failed to fetch movies')
-  setMovieList([]);
-  return;
-}
-    setMovieList(data.results ||[]);
-  setTotalPages(data.total_pages);
+  };
+  const loadTrendingMovies = async () => {
+    try {
+      const movies = await getTrendingMovies();
+      console.log("Trending movies:", movies); // <-- check this
+      setTrendingMovies(movies);
+    } catch (error) {
+      console.error(`Error fetching trending movies ${error}`);
+    }
+  };
 
-  } catch (error) {
-    console.error(`Error fetching movies: ${error}`);
-    setErrorMessage("Error in fetching movies. Please try again later.");
-  }finally{
-    setIsLoading(false);
-  }
-};
-const loadTrendingMovies = async () => {
-  try {
-    const movies = await getTrendingMovies();
-    console.log("Trending movies:", movies); // <-- check this
-    setTrendingMovies(movies);
-  } catch (error) {
-    console.error(`Error fetching trending movies ${error}`);
-  }
-};
+  useEffect(() => {
+    fetchmovies(debouncedSearchTerm, currentPage);
+  }, [debouncedSearchTerm, currentPage]);
 
+  useEffect(() => {
+    loadTrendingMovies();
+  }, []);
 
- useEffect(()=>{
-fetchmovies(debouncedSearchTerm,currentPage);
- },[debouncedSearchTerm,currentPage]);
- 
- useEffect(() => {
-   loadTrendingMovies();
- }, []);
- 
- useEffect(() => {
-   const interval = setInterval(() => {
-     setCurrentHero((prev) => (prev + 1) % heroImages.length);
-   }, 7000); // change every 7 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentHero((prev) => (prev + 1) % heroImages.length);
+    }, 7000); // change every 7 seconds
 
-   return () => clearInterval(interval); // cleanup on unmount
- }, []);
+    return () => clearInterval(interval); // cleanup on unmount
+  }, []);
 
   return (
     <main>
@@ -144,9 +147,7 @@ fetchmovies(debouncedSearchTerm,currentPage);
                   Prev
                 </button>
 
-                <span>
-                  {/* Page {currentPage} of {totalPages} */}
-                </span>
+                <span>{/* Page {currentPage} of {totalPages} */}</span>
 
                 <button
                   onClick={() =>
@@ -170,6 +171,6 @@ fetchmovies(debouncedSearchTerm,currentPage);
       </div>
     </main>
   );
-}
+};
 
-export default App
+export default App;
