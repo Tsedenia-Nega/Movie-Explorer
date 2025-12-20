@@ -87,7 +87,7 @@ const App = () => {
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setCurrentHero((prev) => (prev + 1) % heroImages.length);
+      setCurrentHero((prev) => (prev + 1) % heroImages?.length);
     }, 7000); // change every 7 seconds
 
     return () => clearInterval(interval); // cleanup on unmount
@@ -110,7 +110,7 @@ const App = () => {
           </h1>
           <Search searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
         </header>
-        {trendingMovies.length > 0 && (
+        {trendingMovies?.length > 0 && (
           <section className="trending">
             <h2>Trending Movies</h2>
             <ul>{trendingMovies.map((movie, index))}</ul>
