@@ -16,7 +16,7 @@ const MovieCard = ({ movie, onClick }) => {
       <img
         src={
           poster_path
-            ? `http://image.tmdb.org/t/p/w500/${poster_path}`
+            ? `https://image.tmdb.org/t/p/w500/${poster_path}`
             : "/no-movie.png"
         }
         loading="lazy"
