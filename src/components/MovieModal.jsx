@@ -21,7 +21,7 @@ const MovieModal = ({ movie, onClose, darkMode }) => {
         <img
           src={
             movie.poster_path
-              ? `http://image.tmdb.org/t/p/w500/${movie.poster_path}`
+              ? `https://image.tmdb.org/t/p/w500/${movie.poster_path}`
               : "/no-movie.png"
           }
           loading="lazy"
