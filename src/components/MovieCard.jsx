@@ -19,6 +19,7 @@ const MovieCard = ({ movie, onClick }) => {
             ? `http://image.tmdb.org/t/p/w500/${poster_path}`
             : "/no-movie.png"
         }
+        loading="lazy"
         alt={title}
         className="w-full h-auto object-cover rounded-md"
       />
