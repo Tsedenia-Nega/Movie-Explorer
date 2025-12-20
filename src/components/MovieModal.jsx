@@ -24,6 +24,7 @@ const MovieModal = ({ movie, onClose, darkMode }) => {
               ? `http://image.tmdb.org/t/p/w500/${movie.poster_path}`
               : "/no-movie.png"
           }
+          loading="lazy"
           alt={movie.title}
           className="w-full h-64 object-cover"
         />
