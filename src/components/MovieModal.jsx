@@ -20,7 +20,7 @@ const MovieModal = ({ movie, onClose, darkMode }) => {
         {/* Movie Poster */}
         <img
           src={
-            movie.poster_path
+            movie?.poster_path
               ? `http://image.tmdb.org/t/p/w500/${movie.poster_path}`
               : "/no-movie.png"
           }
